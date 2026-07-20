@@ -1,0 +1,114 @@
+import React, {useState, useEffect} from 'react'
+import { API_URL } from '../api'
+import { FaRegArrowAltCircleRight } from "react-icons/fa";
+import { FaRegArrowAltCircleLeft } from "react-icons/fa";
+import { MagnifyingGlass } from 'react-loader-spinner'
+import { Link } from 'react-router-dom';
+
+const Chains = ({ searchTerm = "" }) => {
+    const [vendorData, setVendorData] = useState([]);
+    const [scrollPosition, setScrollPosition] = useState(0);
+    const [loading, setLoading] = useState(true)
+
+    const vendorFirmHandler = async()=>{
+            try {
+                    const response = await fetch(`${API_URL}/vendor/all-vendors`)
+                    const newData = await response.json()
+                    setVendorData(newData.vendors || []);
+                    console.log("this is api Data ", newData)
+            } catch (error) {
+                console.error("failed to fetch data", error)
+            } finally {
+                setLoading(false)
+            }
+    }
+            useEffect(()=>{
+                vendorFirmHandler()
+            }, [])
+
+const handleScroll =(direction)=>{
+        const gallery = document.getElementById("chainGallery");
+        const scrollAmount = 500;
+
+        if(direction === "left"){
+            gallery.scrollTo({
+                left: gallery.scrollLeft -scrollAmount,
+                behavior: "smooth"
+            })
+        }else if( direction === "right"){
+            gallery.scrollTo({
+                left: gallery.scrollLeft + scrollAmount,
+                behavior: "smooth"
+            })
+        }
+
+}
+
+
+  return (
+      <div className='mediaChainSection'>
+  <div className="loaderSection">
+  {loading && <>
+        <div className="loader">
+        Your 🥣 is Loading...
+      </div>
+      <MagnifyingGlass
+      visible={true}
+      height="80"
+      width="80"
+      ariaLabel="magnifying-glass-loading"
+      wrapperStyle={{}}
+      wrapperClass="magnifying-glass-wrapper"
+      glassColor="#c0efff"
+      color="#e15b64"
+      />
+      </>
+        
+      }
+  </div>
+      <div className="btnSection">
+        <button onClick={()=>handleScroll("left")}>
+        <FaRegArrowAltCircleLeft className='btnIcons'/>
+        </button>
+        <button onClick={()=>handleScroll("right")}>
+        <FaRegArrowAltCircleRight className='btnIcons'/>
+        </button>
+      </div>
+            <h3 className='chainTitle'>Top restaurant chains in Hyderabad</h3>
+        <section className="chainSection" id="chainGallery">
+            {Array.isArray(vendorData) && vendorData.map((vendor) => {
+                if (!vendor.firm || !Array.isArray(vendor.firm)) return null;
+                return (
+                    <div className="vendorBox" key={vendor._id}>
+                        {vendor.firm.map((item) => {
+                            if (searchTerm && !item.firmName?.toLowerCase().includes(searchTerm.toLowerCase())) {
+                                return null;
+                            }
+                            return (
+                                <Link to={`/products/${item._id}/${item.firmName}`} className="link" key={item._id}>
+                                    <div className="firmImage">
+                                        <img src={
+                                            item.image
+                                                ? item.image.startsWith("data:") || item.image.startsWith("http://") || item.image.startsWith("https://")
+                                                    ? item.image
+                                                    : `${API_URL}/uploads/${item.image}`
+                                                : "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80"
+                                        } 
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80";
+                                        }}
+                                        alt={item.firmName || "Firm Image"} />
+                                    </div>
+                                </Link>
+                            )
+                        })}
+                    </div>
+                )
+            })}
+        </section>
+      </div>
+  )
+}
+
+export default Chains
