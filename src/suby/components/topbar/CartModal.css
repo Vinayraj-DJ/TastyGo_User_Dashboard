@@ -1,0 +1,282 @@
+.authModalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(6px);
+}
+
+.authModalCard {
+    background: #ffffff;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 20px;
+    padding: 28px 32px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    animation: modalPop 0.25s ease-out;
+}
+
+.cartModalCard {
+    max-width: 480px !important;
+}
+
+@keyframes modalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+}
+
+.modalHeader h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.closeBtn {
+    background: #f1f5f9;
+    border: none;
+    font-size: 1.1rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.closeBtn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.qtyControlBox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid #10b981;
+    border-radius: 8px;
+    padding: 2px 6px;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    width: 85px;
+}
+
+.qtyBtn {
+    background: transparent;
+    border: none;
+    color: #059669;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 2px 6px;
+    line-height: 1;
+}
+
+.qtyBtn:hover {
+    color: #047857;
+}
+
+.qtyValue {
+    font-weight: 800;
+    color: #059669;
+    font-size: 0.95rem;
+}
+
+.cartItemsList {
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 6px;
+    margin-bottom: 18px;
+}
+
+.cartItemRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.cartItemInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cartItemInfo strong {
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.cartItemPrice {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.cartFooter {
+    border-top: 1.5px solid #e2e8f0;
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.billTotalRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    color: #0f172a;
+}
+
+.billTotalRow strong {
+    font-size: 1.3rem;
+    color: #fc8019;
+    font-weight: 800;
+}
+
+.cartActionBtns {
+    display: flex;
+    gap: 10px;
+}
+
+.clearCartBtn {
+    flex: 1;
+    padding: 12px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-weight: 700;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.clearCartBtn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.checkoutBtn {
+    flex: 2;
+    padding: 12px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    border-radius: 8px;
+    font-weight: 800;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    transition: all 0.2s ease;
+}
+
+.checkoutBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+.emptyCartState {
+    text-align: center;
+    padding: 30px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.emptyCartState p {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #1e293b;
+}
+
+.emptyCartSubtext {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.orderSuccessState {
+    text-align: center;
+    padding: 30px 10px;
+}
+
+.successIcon {
+    font-size: 3.5rem;
+    margin-bottom: 15px;
+}
+
+.successMessage {
+    margin: 0 0 25px 0;
+    color: #10b981;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.submitAuthBtn {
+    margin-top: 10px;
+    padding: 14px;
+    background: linear-gradient(135deg, #fc8019 0%, #e6700c 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(252, 128, 25, 0.35);
+    transition: all 0.2s ease;
+}
+
+.submitAuthBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(252, 128, 25, 0.45);
+}
+
+.successDoneBtn {
+    width: 100%;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.successDoneBtn:hover {
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+}
+
+@media (max-width: 600px) {
+    .authModalCard {
+        max-height: 85vh;
+        overflow-y: auto;
+        padding: 20px 24px;
+        width: 92%;
+    }
+}

@@ -28,11 +28,23 @@ const Chains = ({ searchTerm = "" }) => {
 
 const handleScroll =(direction)=>{
         const gallery = document.getElementById("chainGallery");
-        const scrollAmount = 500;
+        if (!gallery) return;
+        
+        // Find the first visible image card to get its exact width
+        const images = gallery.querySelectorAll('.vendorBox img');
+        let cardWidth = 200;
+        for (let img of images) {
+            if (img.clientWidth > 0) {
+                cardWidth = img.clientWidth;
+                break;
+            }
+        }
+        const gap = 20; // Flex gap
+        const scrollAmount = cardWidth + gap; // Scroll exactly one item + gap
 
         if(direction === "left"){
             gallery.scrollTo({
-                left: gallery.scrollLeft -scrollAmount,
+                left: gallery.scrollLeft - scrollAmount,
                 behavior: "smooth"
             })
         }else if( direction === "right"){
@@ -41,70 +53,76 @@ const handleScroll =(direction)=>{
                 behavior: "smooth"
             })
         }
-
 }
 
 
   return (
       <div className='mediaChainSection'>
-  <div className="loaderSection">
-  {loading && <>
-        <div className="loader">
-        Your 🥣 is Loading...
-      </div>
-      <MagnifyingGlass
-      visible={true}
-      height="80"
-      width="80"
-      ariaLabel="magnifying-glass-loading"
-      wrapperStyle={{}}
-      wrapperClass="magnifying-glass-wrapper"
-      glassColor="#c0efff"
-      color="#e15b64"
-      />
-      </>
+        {loading && (
+          <div className="loaderSection">
+            <div className="loader">
+              Your 🥣 is Loading...
+            </div>
+            <MagnifyingGlass
+              visible={true}
+              height="80"
+              width="80"
+              ariaLabel="magnifying-glass-loading"
+              wrapperStyle={{}}
+              wrapperClass="magnifying-glass-wrapper"
+              glassColor="#c0efff"
+              color="#e15b64"
+            />
+          </div>
+        )}
         
-      }
-  </div>
-      <div className="btnSection">
-        <button onClick={()=>handleScroll("left")}>
-        <FaRegArrowAltCircleLeft className='btnIcons'/>
-        </button>
-        <button onClick={()=>handleScroll("right")}>
-        <FaRegArrowAltCircleRight className='btnIcons'/>
-        </button>
-      </div>
-            <h3 className='chainTitle'>Top restaurant chains in Hyderabad</h3>
+        <div className="chainHeader">
+          <h3 className='chainTitle'>Top restaurant chains in Hyderabad</h3>
+          <div className="btnSection">
+            <button onClick={()=>handleScroll("left")}>
+              <FaRegArrowAltCircleLeft className='btnIcons'/>
+            </button>
+            <button onClick={()=>handleScroll("right")}>
+              <FaRegArrowAltCircleRight className='btnIcons'/>
+            </button>
+          </div>
+        </div>
         <section className="chainSection" id="chainGallery">
-            {Array.isArray(vendorData) && vendorData.map((vendor) => {
-                if (!vendor.firm || !Array.isArray(vendor.firm)) return null;
-                return (
-                    <div className="vendorBox" key={vendor._id}>
-                        {vendor.firm.map((item) => {
-                            if (searchTerm && !item.firmName?.toLowerCase().includes(searchTerm.toLowerCase())) {
-                                return null;
-                            }
-                            return (
-                                <Link to={`/products/${item._id}/${item.firmName}`} className="link" key={item._id}>
-                                    <div className="firmImage">
-                                        <img src={
-                                            item.image
-                                                ? item.image.startsWith("data:") || item.image.startsWith("http://") || item.image.startsWith("https://")
-                                                    ? item.image
-                                                    : `${API_URL}/uploads/${item.image}`
-                                                : "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80"
-                                        } 
-                                        onError={(e) => {
-                                            e.target.onerror = null;
-                                            e.target.src = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80";
-                                        }}
-                                        alt={item.firmName || "Firm Image"} />
+            {Array.isArray(vendorData) && vendorData.flatMap((vendor) => {
+                if (!vendor.firm || !Array.isArray(vendor.firm)) return [];
+                return vendor.firm.map((item) => {
+                    if (searchTerm && !item.firmName?.toLowerCase().includes(searchTerm.toLowerCase())) {
+                        return null;
+                    }
+                    return (
+                        <div className="vendorBox" key={item._id}>
+                            <Link to={`/products/${item._id}/${item.firmName}`} className="link">
+                                <div className="firmImage">
+                                    <img src={
+                                        item.image
+                                            ? item.image.startsWith("data:") || item.image.startsWith("http://") || item.image.startsWith("https://")
+                                                ? item.image
+                                                : `${API_URL}/uploads/${item.image}`
+                                            : "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80"
+                                    } 
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80";
+                                    }}
+                                    alt={item.firmName || "Firm Image"} />
+                                </div>
+                                <div className="firmDetails" style={{ marginTop: '8px', padding: '0 4px' }}>
+                                    <strong style={{ display: 'block', fontSize: '1rem', color: '#1e293b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '270px' }}>
+                                        {item.firmName}
+                                    </strong>
+                                    <div className="firmArea" style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '2px' }}>
+                                        {item.area}
                                     </div>
-                                </Link>
-                            )
-                        })}
-                    </div>
-                )
+                                </div>
+                            </Link>
+                        </div>
+                    )
+                })
             })}
         </section>
       </div>

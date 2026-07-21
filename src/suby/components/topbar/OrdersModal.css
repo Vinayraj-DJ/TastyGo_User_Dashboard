@@ -1,0 +1,254 @@
+.authModalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(6px);
+}
+
+.authModalCard {
+    background: #ffffff;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 20px;
+    padding: 28px 32px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    animation: modalPop 0.25s ease-out;
+}
+
+.cartModalCard {
+    max-width: 480px !important;
+}
+
+.ordersModalCard {
+    max-width: 540px !important;
+}
+
+@keyframes modalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+}
+
+.modalHeader h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.closeBtn {
+    background: #f1f5f9;
+    border: none;
+    font-size: 1.1rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.closeBtn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.ordersLoadingState {
+    text-align: center;
+    padding: 30px;
+    color: #fc8019;
+    font-weight: 600;
+}
+
+.cartItemsList {
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 6px;
+    margin-bottom: 18px;
+}
+
+.ordersItemsList {
+    max-height: 350px !important;
+}
+
+.cartItemRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.orderItemRow {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px;
+    padding: 14px;
+}
+
+.orderRowHeader {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.orderDate {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.orderStatusBadge {
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.statusDelivered {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.statusPending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.orderProductsList {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.orderProductItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.orderProductInfo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.orderProductImg {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+}
+
+.orderProductDetails {
+    display: flex;
+    flex-direction: column;
+}
+
+.orderProductName {
+    font-size: 0.92rem;
+    color: #1e293b;
+}
+
+.orderProductQtyPrice {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.orderProductSubtotal {
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.orderSummaryDetails {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    gap: 4px;
+    font-size: 0.82rem;
+    color: #64748b;
+}
+
+.orderPaymentMethod {
+    display: flex;
+    justify-content: space-between;
+}
+
+.orderAddress {
+    word-break: break-word;
+}
+
+.orderGrandTotal {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 4px;
+    font-weight: 800;
+    color: #fc8019;
+    font-size: 0.95rem;
+}
+
+.emptyCartState {
+    text-align: center;
+    padding: 30px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.emptyCartState p {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #1e293b;
+}
+
+.emptyCartSubtext {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .authModalCard {
+        max-height: 85vh;
+        overflow-y: auto;
+        padding: 20px 24px;
+        width: 92%;
+    }
+}

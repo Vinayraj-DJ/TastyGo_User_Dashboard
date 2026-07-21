@@ -115,6 +115,24 @@ const ProductMenu = () => {
               <div className="productBox" key={item._id}>
                 <div>
                   <div><strong>{item.productName}</strong></div>
+                  {item.bestSeller && (
+                    <div style={{ margin: '4px 0' }}>
+                      <span style={{
+                        background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                        color: '#ffffff',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        display: 'inline-block',
+                        boxShadow: '0 2px 4px rgba(217, 119, 6, 0.25)',
+                        letterSpacing: '0.5px'
+                      }}>
+                        ★ Bestseller
+                      </span>
+                    </div>
+                  )}
                   <div style={{ fontWeight: 600, color: '#2b2d42' }}>₹{item.price}</div>
                   <div style={{ fontSize: '0.88rem', color: '#6c757d' }}>{item.description}</div>
                 </div>

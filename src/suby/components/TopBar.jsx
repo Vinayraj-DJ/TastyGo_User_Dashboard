@@ -2,15 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { API_URL } from '../api';
 
+// Modular Modal Components
+import AuthModal from './topbar/AuthModal';
+import CartModal from './topbar/CartModal';
+import OrdersModal from './topbar/OrdersModal';
+import PaymentModal from './topbar/PaymentModal';
+import ProfileModal from './topbar/ProfileModal';
+
 const TopBar = ({ onSearch }) => {
   const [showModal, setShowModal] = useState(false);
   const [showCartModal, setShowCartModal] = useState(false);
-  const [isRegister, setIsRegister] = useState(false);
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState('');
   const [cartItems, setCartItems] = useState([]);
   const [cartCount, setCartCount] = useState(0);
   const [toastMsg, setToastMsg] = useState('');
@@ -20,12 +23,14 @@ const TopBar = ({ onSearch }) => {
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
-  const [shippingAddress, setShippingAddress] = useState('');
+  const [shippingAddress, setShippingAddress] = useState(localStorage.getItem('userAddress') || '');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [userPhone, setUserPhone] = useState(localStorage.getItem('userPhone') || '+91 9876543210');
+  const [userAddress, setUserAddress] = useState(localStorage.getItem('userAddress') || '');
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -35,6 +40,33 @@ const TopBar = ({ onSearch }) => {
       setToastMsg('');
     }, 3500);
   };
+
+  const fetchUserProfile = async () => {
+    const userId = localStorage.getItem('userId');
+    if (!userId) return;
+    try {
+      const res = await fetch(`${API_URL}/user/single-user/${userId}`);
+      const data = await res.json();
+      if (res.ok && data.user) {
+        setUsername(data.user.username || '');
+        setUserPhone(data.user.phone || '');
+        setUserAddress(data.user.address || '');
+        localStorage.setItem('userPhone', data.user.phone || '');
+        localStorage.setItem('userAddress', data.user.address || '');
+        if (data.user.address) {
+          setShippingAddress(data.user.address);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch user profile:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (showProfileModal) {
+      fetchUserProfile();
+    }
+  }, [showProfileModal]);
 
   const fetchUserOrders = async () => {
     const userEmail = localStorage.getItem('userEmail');
@@ -70,14 +102,17 @@ const TopBar = ({ onSearch }) => {
         body: JSON.stringify({
           email: userEmail,
           username: username || userEmail.split('@')[0],
-          phone: userPhone
+          phone: userPhone,
+          address: userAddress
         })
       });
 
       const data = await res.json();
       if (res.ok && data.success !== false) {
         localStorage.setItem('userPhone', userPhone);
-        showToast('🎉 Profile & Phone updated successfully!');
+        localStorage.setItem('userAddress', userAddress);
+        setShippingAddress(userAddress);
+        showToast('🎉 Profile updated successfully!');
         setShowProfileModal(false);
       } else {
         showToast(data.message || 'Failed to update profile');
@@ -85,6 +120,8 @@ const TopBar = ({ onSearch }) => {
     } catch (err) {
       console.error(err);
       localStorage.setItem('userPhone', userPhone);
+      localStorage.setItem('userAddress', userAddress);
+      setShippingAddress(userAddress);
       showToast('🎉 Profile saved locally!');
       setShowProfileModal(false);
     } finally {
@@ -97,6 +134,7 @@ const TopBar = ({ onSearch }) => {
     const savedToken = localStorage.getItem('userToken');
     if (savedUser && savedToken) {
       setUser(savedUser);
+      fetchUserProfile();
     } else {
       setUser(null);
     }
@@ -231,67 +269,36 @@ const TopBar = ({ onSearch }) => {
     }
   };
 
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  const onLoginSuccess = (loggedEmail, token, userId) => {
+    setUser(loggedEmail);
+    setShowModal(false);
+    fetchUserProfile();
 
-    const endpoint = isRegister ? '/user/register' : '/user/login';
-    const payload = isRegister ? { username, email, password } : { email, password };
-
-    try {
-      const response = await fetch(`${API_URL}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-
-      if (response.ok && data.success !== false) {
-        if (isRegister) {
-          showToast('🎉 Account registered successfully! Please log in now.');
-          setIsRegister(false); // Switch view to Login mode
-          setPassword(''); // Reset password for user to enter and login
-        } else {
-          showToast('👋 Welcome back! Logged in successfully.');
-          if (data.token) {
-            localStorage.setItem('userToken', data.token);
-          }
-          const loggedEmail = data.user?.email || email;
-          localStorage.setItem('userEmail', loggedEmail);
-          setUser(loggedEmail);
-          setShowModal(false);
-          setUsername('');
-          setPassword('');
-
-          // Directly redirect to Payment Methods Modal if cart has items!
-          const savedCart = localStorage.getItem('tastyGoCart');
-          if (savedCart) {
-            try {
-              const parsed = JSON.parse(savedCart);
-              if (Object.keys(parsed).length > 0) {
-                setShowPaymentModal(true);
-                return;
-              }
-            } catch (e) {}
-          }
-          setShowCartModal(true);
+    // Check if cart has items and open checkout directly if so
+    const savedCart = localStorage.getItem('tastyGoCart');
+    if (savedCart) {
+      try {
+        const parsed = JSON.parse(savedCart);
+        if (Object.keys(parsed).length > 0) {
+          setShowPaymentModal(true);
+          return;
         }
-      } else {
-        showToast(data.message || 'Authentication failed');
-      }
-    } catch (error) {
-      console.error(error);
-      showToast('Network error. Please try again.');
-    } finally {
-      setLoading(false);
+      } catch (e) {}
     }
+    setShowCartModal(true);
   };
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');
     localStorage.removeItem('userEmail');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userPhone');
+    localStorage.removeItem('userAddress');
     setUser(null);
+    setUsername('');
+    setUserPhone('');
+    setUserAddress('');
+    setShippingAddress('');
     showToast('👋 Logged out successfully');
   };
 
@@ -352,6 +359,28 @@ const TopBar = ({ onSearch }) => {
         </div>
 
         <div className="userAuth" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <a
+            href="https://tasty-go-vendor-dashboard-iota.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              padding: '6px 14px',
+              background: '#fff0e5',
+              color: '#fc8019',
+              border: '1.5px solid #fc8019',
+              borderRadius: '20px',
+              cursor: 'pointer',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px'
+            }}
+          >
+            🏪 Vendor Panel
+          </a>
+
           <div 
             className="cartBadgeHeader" 
             onClick={() => setShowCartModal(true)}
@@ -418,369 +447,130 @@ const TopBar = ({ onSearch }) => {
             </button>
           )}
         </div>
+
+        {/* Hamburger Menu Toggle Icon for Mobile */}
+        <div className="mobileMenuToggle" onClick={() => setShowMobileMenu(!showMobileMenu)}>
+          ☰
+        </div>
       </section>
 
-      {/* Cart Modal Drawer */}
-      {showCartModal && (
-        <div className="authModalOverlay" onClick={() => { setShowCartModal(false); setOrderPlacedSuccess(false); }}>
-          <div className="authModalCard cartModalCard" onClick={(e) => e.stopPropagation()}>
-            <div className="modalHeader">
-              <h3>🛒 {orderPlacedSuccess ? 'Order Confirmation' : `Your TastyGo Cart (${cartCount})`}</h3>
-              <button className="closeBtn" onClick={() => { setShowCartModal(false); setOrderPlacedSuccess(false); }}>✕</button>
-            </div>
+      {/* Mobile Dropdown Menu */}
+      {showMobileMenu && (
+        <>
+          <div 
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              width: '100vw',
+              height: '100vh',
+              zIndex: 998,
+              background: 'transparent'
+            }}
+            onClick={() => setShowMobileMenu(false)}
+          />
+          <div className="mobileDropdownMenu">
+            <div className="mobileDropdownContent">
+              <a 
+                href="https://tasty-go-vendor-dashboard-iota.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mobileMenuItem"
+                style={{ textDecoration: 'none', display: 'block' }}
+                onClick={() => setShowMobileMenu(false)}
+              >
+                🏪 Vendor Panel
+              </a>
 
-            {orderPlacedSuccess ? (
-              <div style={{ textAlign: 'center', padding: '30px 10px' }}>
-                <div style={{ fontSize: '3.5rem', marginBottom: '15px' }}>🎉</div>
-                <h3 style={{ margin: '0 0 25px 0', color: '#10b981', fontSize: '1.5rem', fontWeight: 800 }}>
-                  Order Placed Successfully!
-                </h3>
-                <button
-                  onClick={() => { setOrderPlacedSuccess(false); setShowCartModal(false); }}
-                  className="submitAuthBtn"
-                  style={{ width: '100%', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' }}
-                >
-                  Done
-                </button>
+              <div 
+                className="mobileMenuItem" 
+                onClick={() => { setShowCartModal(true); setShowMobileMenu(false); }}
+              >
+                🛒 Cart ({cartCount})
               </div>
-            ) : cartItems.length > 0 ? (
-              <div className="cartContent">
-                <div className="cartItemsList">
-                  {cartItems.map((item) => (
-                    <div className="cartItemRow" key={item._id}>
-                      <div className="cartItemInfo">
-                        <strong>{item.productName}</strong>
-                        <span className="cartItemPrice">₹{item.price} x {item.qty} = ₹{item.price * item.qty}</span>
-                      </div>
-                      <div className="qtyControlBox" style={{ margin: 0 }}>
-                        <button className="qtyBtn" onClick={() => handleQtyChange(item, -1)}>-</button>
-                        <span className="qtyValue">{item.qty}</span>
-                        <button className="qtyBtn" onClick={() => handleQtyChange(item, 1)}>+</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
 
-                <div className="cartFooter">
-                  <div className="billTotalRow">
-                    <span>Total Amount:</span>
-                    <strong>₹{totalBill}</strong>
+              {user ? (
+                <>
+                  <div 
+                    className="mobileMenuItem" 
+                    onClick={() => { fetchUserOrders(); setShowMobileMenu(false); }}
+                  >
+                    📦 My Orders
                   </div>
-                  <div className="cartActionBtns">
-                    <button className="clearCartBtn" onClick={handleClearCart}>Clear Cart</button>
-                    <button className="checkoutBtn" onClick={handleCheckout}>Place Order (₹{totalBill})</button>
+                  <div 
+                    className="mobileMenuItem" 
+                    onClick={() => { setShowProfileModal(true); setShowMobileMenu(false); }}
+                  >
+                    👤 Profile & Address
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="emptyCartState">
-                <p>Your cart is empty 🥣</p>
-                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Add delicious dishes from the menu to fill your cart!</span>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Auth Modal */}
-      {showModal && (
-        <div className="authModalOverlay" onClick={() => setShowModal(false)}>
-          <div className="authModalCard" onClick={(e) => e.stopPropagation()}>
-            <div className="modalHeader">
-              <h3>{isRegister ? 'Sign Up for TastyGo' : 'Login to TastyGo'}</h3>
-              <button className="closeBtn" onClick={() => setShowModal(false)}>✕</button>
-            </div>
-
-            <form onSubmit={handleAuthSubmit} className="authForm">
-              {isRegister && (
-                <div className="inputGroup">
-                  <label>Username</label>
-                  <input
-                    type="text"
-                    placeholder="Enter your username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                  />
-                </div>
-              )}
-
-              <div className="inputGroup">
-                <label>Email</label>
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="inputGroup">
-                <label>Password</label>
-                <input
-                  type="password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-
-              <button type="submit" className="submitAuthBtn" disabled={loading}>
-                {loading ? 'Processing...' : isRegister ? 'Register' : 'Login'}
-              </button>
-            </form>
-
-            <div className="toggleAuthMode">
-              {isRegister ? (
-                <p>Already have an account? <span onClick={() => setIsRegister(false)}>Login</span></p>
+                </>
               ) : (
-                <p>New to TastyGo? <span onClick={() => setIsRegister(true)}>Create an account</span></p>
+                <div 
+                  className="mobileMenuItem" 
+                  onClick={() => { setShowModal(true); setShowMobileMenu(false); }}
+                >
+                  🔐 Login / SignUp
+                </div>
               )}
             </div>
           </div>
-        </div>
+        </>
       )}
 
-      {/* My Orders Modal Drawer */}
-      {showOrdersModal && (
-        <div className="authModalOverlay" onClick={() => setShowOrdersModal(false)}>
-          <div className="authModalCard cartModalCard" style={{ maxWidth: '540px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="modalHeader">
-              <h3>📦 Your Order History</h3>
-              <button className="closeBtn" onClick={() => setShowOrdersModal(false)}>✕</button>
-            </div>
+      {/* Connected Modal Drawer/Card Views */}
+      <AuthModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        showToast={showToast}
+        onLoginSuccess={onLoginSuccess}
+      />
 
-            {loadingOrders ? (
-              <div style={{ textAlign: 'center', padding: '30px', color: '#fc8019', fontWeight: 600 }}>
-                Loading your orders...
-              </div>
-            ) : myOrders.length > 0 ? (
-              <div className="cartItemsList" style={{ maxHeight: '350px' }}>
-                {myOrders.map((order, index) => (
-                  <div key={order._id || index} className="cartItemRow" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '10px', padding: '14px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
-                      <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>
-                        📅 {new Date(order.createdAt).toLocaleDateString()} at {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                      <span style={{
-                        fontSize: '0.8rem',
-                        fontWeight: 800,
-                        padding: '3px 10px',
-                        borderRadius: '12px',
-                        background: order.status === 'Delivered' ? '#dcfce7' : '#fef3c7',
-                        color: order.status === 'Delivered' ? '#166534' : '#92400e'
-                      }}>
-                        {order.status || 'Placed'}
-                      </span>
-                    </div>
+      <CartModal
+        isOpen={showCartModal}
+        onClose={() => setShowCartModal(false)}
+        cartItems={cartItems}
+        cartCount={cartCount}
+        totalBill={totalBill}
+        orderPlacedSuccess={orderPlacedSuccess}
+        setOrderPlacedSuccess={setOrderPlacedSuccess}
+        handleQtyChange={handleQtyChange}
+        handleClearCart={handleClearCart}
+        handleCheckout={handleCheckout}
+      />
 
-                    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {order.items?.map((it, idx) => {
-                        const rawImg = it.image || it.product?.image;
-                        const imgSrc = rawImg
-                          ? rawImg.startsWith('data:') || rawImg.startsWith('http')
-                            ? rawImg
-                            : `${API_URL}/uploads/${rawImg}`
-                          : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80';
+      <OrdersModal
+        isOpen={showOrdersModal}
+        onClose={() => setShowOrdersModal(false)}
+        myOrders={myOrders}
+        loadingOrders={loadingOrders}
+        apiUrl={API_URL}
+      />
 
-                        return (
-                          <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                              <img
-                                src={imgSrc}
-                                onError={(e) => {
-                                  e.target.onerror = null;
-                                  e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80';
-                                }}
-                                alt={it.productName || 'Food Item'}
-                                style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #e2e8f0' }}
-                              />
-                              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                <strong style={{ fontSize: '0.92rem', color: '#1e293b' }}>
-                                  {it.productName || it.product?.productName || 'Food Item'}
-                                </strong>
-                                <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                                  Qty: {it.qty || 1} • ₹{it.price || 0} each
-                                </span>
-                              </div>
-                            </div>
-                            <strong style={{ fontSize: '0.95rem', color: '#0f172a' }}>
-                              ₹{(it.price || 0) * (it.qty || 1)}
-                            </strong>
-                          </div>
-                        );
-                      })}
-                    </div>
+      <PaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        shippingAddress={shippingAddress}
+        setShippingAddress={setShippingAddress}
+        paymentMethod={paymentMethod}
+        totalBill={totalBill}
+        isProcessingPayment={isProcessingPayment}
+        onSubmit={handleProcessPayment}
+      />
 
-                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', paddingTop: '8px', borderTop: '1px dashed #cbd5e1', gap: '4px', fontSize: '0.82rem', color: '#64748b' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>💵 <strong>{order.paymentMethod || 'Cash on Delivery'}</strong> ({order.paymentStatus || 'Pending'})</span>
-                      </div>
-                      <div>📍 <strong>Address:</strong> {order.shippingAddress || 'Customer Address'}</div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', paddingTop: '4px', fontWeight: 800, color: '#fc8019', fontSize: '0.95rem' }}>
-                        <span>Total Paid:</span>
-                        <span>₹{order.totalAmount}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="emptyCartState">
-                <p>No orders placed yet 🛒</p>
-                <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Your ordered dishes will appear here!</span>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Cash on Delivery Checkout Modal */}
-      {showPaymentModal && (
-        <div className="authModalOverlay" onClick={() => setShowPaymentModal(false)}>
-          <div className="authModalCard cartModalCard" style={{ maxWidth: '500px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="modalHeader">
-              <h3>💵 Cash on Delivery Checkout</h3>
-              <button className="closeBtn" onClick={() => setShowPaymentModal(false)}>✕</button>
-            </div>
-
-            <form onSubmit={handleProcessPayment} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div className="inputGroup">
-                <label>📍 Delivery Address</label>
-                <textarea
-                  rows="2"
-                  value={shippingAddress}
-                  onChange={(e) => setShippingAddress(e.target.value)}
-                  style={{
-                    padding: '10px 14px',
-                    borderRadius: '10px',
-                    border: '1.5px solid #cbd5e1',
-                    fontSize: '0.9rem',
-                    fontFamily: 'inherit',
-                    outline: 'none',
-                    resize: 'none'
-                  }}
-                  required
-                />
-              </div>
-
-              <div className="inputGroup">
-                <label>💵 Payment Method</label>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '12px 16px',
-                    borderRadius: '10px',
-                    border: '2px solid #10b981',
-                    background: '#ecfdf5',
-                    fontWeight: 700,
-                    fontSize: '0.92rem',
-                    color: '#047857',
-                    marginTop: '4px'
-                  }}
-                >
-                  💵 Cash on Delivery (COD)
-                </div>
-              </div>
-
-              <div style={{ background: '#f1f5f9', padding: '12px 16px', borderRadius: '10px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.9rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}>
-                  <span>Items Total:</span>
-                  <span>₹{totalBill}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#10b981', fontWeight: 600 }}>
-                  <span>Delivery Fee:</span>
-                  <span>FREE 🎉</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0f172a', fontWeight: 800, fontSize: '1.05rem', borderTop: '1px solid #cbd5e1', paddingTop: '6px' }}>
-                  <span>Grand Total:</span>
-                  <span style={{ color: '#fc8019' }}>₹{totalBill}</span>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="submitAuthBtn"
-                disabled={isProcessingPayment}
-                style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', marginTop: '4px' }}
-              >
-                {isProcessingPayment ? 'Confirming Order...' : `Confirm Order (Cash on Delivery - ₹${totalBill})`}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* User Profile & Address Modal Drawer */}
-      {showProfileModal && (
-        <div className="authModalOverlay" onClick={() => setShowProfileModal(false)}>
-          <div className="authModalCard" style={{ maxWidth: '450px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="modalHeader">
-              <h3>👤 Customer Profile & Address</h3>
-              <button className="closeBtn" onClick={() => setShowProfileModal(false)}>✕</button>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="authForm">
-              <div className="inputGroup">
-                <label>📧 Email Address</label>
-                <input
-                  type="email"
-                  value={user || ''}
-                  disabled
-                  style={{ background: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
-                />
-              </div>
-
-              <div className="inputGroup">
-                <label>👤 Username</label>
-                <input
-                  type="text"
-                  placeholder="Enter your name"
-                  value={username || user?.split('@')[0] || ''}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="inputGroup">
-                <label>📱 Phone Number</label>
-                <input
-                  type="tel"
-                  placeholder="Enter contact number"
-                  value={userPhone}
-                  onChange={(e) => setUserPhone(e.target.value)}
-                  required
-                />
-              </div>
-
-              <button type="submit" className="submitAuthBtn" disabled={isUpdatingProfile}>
-                {isUpdatingProfile ? 'Saving Changes...' : 'Save Profile'}
-              </button>
-            </form>
-
-            <div style={{ marginTop: '15px', borderTop: '1px solid #cbd5e1', paddingTop: '15px' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  handleLogout();
-                  setShowProfileModal(false);
-                }}
-                className="submitAuthBtn"
-                style={{
-                  background: '#e74c3c',
-                  width: '100%',
-                }}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ProfileModal
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        user={user}
+        username={username}
+        setUsername={setUsername}
+        userPhone={userPhone}
+        setUserPhone={setUserPhone}
+        userAddress={userAddress}
+        setUserAddress={setUserAddress}
+        isUpdatingProfile={isUpdatingProfile}
+        onSubmit={handleSaveProfile}
+        onLogout={handleLogout}
+      />
 
       {/* Toast Notification Banner */}
       {toastMsg && (
