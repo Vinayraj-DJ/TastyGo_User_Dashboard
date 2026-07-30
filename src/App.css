@@ -37,20 +37,20 @@ body {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     background-color: #fff0e5;
-    padding: 6px 28px 6px 12px;
+    padding: 8px 30px 8px 14px;
     border-radius: 20px;
     border: 1.5px solid #fc8019;
     transition: all 0.2s ease;
     margin-left: 10px;
     box-shadow: 0 2px 8px rgba(252, 128, 25, 0.08);
     cursor: pointer;
+    user-select: none;
 }
 
 .locationSelector:hover {
     background-color: #ffe6d5;
-    transform: translateY(-1px);
 }
 
 .locationSelector::after {
@@ -58,33 +58,65 @@ body {
     font-size: 0.6rem;
     color: #fc8019;
     position: absolute;
-    right: 12px;
+    right: 14px;
     top: 52%;
     transform: translateY(-50%);
+    transition: transform 0.2s ease;
     pointer-events: none;
 }
 
-.citySelect {
-    border: none !important;
-    background: transparent !important;
-    font-weight: 700;
-    color: #fc8019;
-    font-size: 0.88rem;
-    cursor: pointer;
-    outline: none !important;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    padding: 0 !important;
-    margin: 0 !important;
-    font-family: inherit;
-    width: 100%;
+.locationSelector.open::after {
+    transform: translateY(-50%) rotate(180deg);
 }
 
-.citySelect option {
-    background-color: #ffffff;
-    color: #282c3f;
+.selectedCityText {
+    font-weight: 800;
+    color: #fc8019;
+    font-size: 0.88rem;
+}
+
+.customCityDropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    min-width: 130px;
+    background: #ffffff;
+    border: 1.5px solid rgba(252, 128, 25, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    list-style: none;
+    padding: 6px 0;
+    margin: 0;
+    z-index: 200;
+    animation: slideDown 0.2s ease-out;
+    overflow: hidden;
+}
+
+.customCityDropdown li {
+    padding: 10px 16px;
+    font-size: 0.88rem;
     font-weight: 600;
+    color: #3d4152;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    text-align: left;
+}
+
+.customCityDropdown li:hover {
+    background-color: #fff0e5;
+    color: #fc8019;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .companyTitle h2 {

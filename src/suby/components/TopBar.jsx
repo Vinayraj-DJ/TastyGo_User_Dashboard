@@ -33,6 +33,7 @@ const TopBar = ({ onSearch, onCityChange, selectedCity = "All" }) => {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -174,11 +175,18 @@ const TopBar = ({ onSearch, onCityChange, selectedCity = "All" }) => {
     const handleOpenAuth = () => {
       setShowModal(true);
     };
+    const handleClickOutside = (event) => {
+      if (!event.target.closest('.locationSelector')) {
+        setIsCityDropdownOpen(false);
+      }
+    };
     window.addEventListener('cartUpdated', calculateCart);
     window.addEventListener('openAuthModal', handleOpenAuth);
+    window.addEventListener('click', handleClickOutside);
     return () => {
       window.removeEventListener('cartUpdated', calculateCart);
       window.removeEventListener('openAuthModal', handleOpenAuth);
+      window.removeEventListener('click', handleClickOutside);
     };
   }, []);
 
@@ -325,17 +333,21 @@ const TopBar = ({ onSearch, onCityChange, selectedCity = "All" }) => {
             <h2 style={{ color: '#fc8019', margin: 0, fontWeight: 800 }}>TastyGo</h2>
           </Link>
           {onCityChange && (
-            <div className="locationSelector">
+            <div 
+              className={`locationSelector ${isCityDropdownOpen ? 'open' : ''}`}
+              onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
+            >
               <span style={{ fontSize: '1.05rem', lineHeight: '1' }}>📍</span>
-              <select
-                value={selectedCity}
-                onChange={(e) => onCityChange(e.target.value)}
-                className="citySelect"
-              >
-                <option value="All">All Cities</option>
-                <option value="Hyderabad">Hyderabad</option>
-                <option value="Bengaluru">Bengaluru</option>
-              </select>
+              <span className="selectedCityText">
+                {selectedCity === 'All' ? 'All Cities' : selectedCity}
+              </span>
+              {isCityDropdownOpen && (
+                <ul className="customCityDropdown">
+                  <li onClick={() => onCityChange('All')}>All Cities</li>
+                  <li onClick={() => onCityChange('Hyderabad')}>Hyderabad</li>
+                  <li onClick={() => onCityChange('Bengaluru')}>Bengaluru</li>
+                </ul>
+              )}
             </div>
           )}
         </div>
