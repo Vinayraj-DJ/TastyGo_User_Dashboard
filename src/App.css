@@ -34,21 +34,34 @@ body {
 }
 
 .locationSelector {
-    display: flex;
+    position: relative;
+    display: inline-flex;
     align-items: center;
     gap: 4px;
     background-color: #fff0e5;
-    padding: 6px 14px;
+    padding: 6px 28px 6px 12px;
     border-radius: 20px;
     border: 1.5px solid #fc8019;
     transition: all 0.2s ease;
     margin-left: 10px;
     box-shadow: 0 2px 8px rgba(252, 128, 25, 0.08);
+    cursor: pointer;
 }
 
 .locationSelector:hover {
     background-color: #ffe6d5;
     transform: translateY(-1px);
+}
+
+.locationSelector::after {
+    content: "▼";
+    font-size: 0.6rem;
+    color: #fc8019;
+    position: absolute;
+    right: 12px;
+    top: 52%;
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
 .citySelect {
@@ -59,15 +72,13 @@ body {
     font-size: 0.88rem;
     cursor: pointer;
     outline: none !important;
-    padding-right: 20px;
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg fill='%23fc8019' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
-    background-repeat: no-repeat;
-    background-position: right center;
-    background-size: 16px;
+    padding: 0 !important;
+    margin: 0 !important;
     font-family: inherit;
+    width: 100%;
 }
 
 .citySelect option {
