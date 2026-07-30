@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { API_URL } from "../api";
 import { Link } from "react-router-dom";
 
-const FirmCollections = ({ searchTerm = "" }) => {
+const FirmCollections = ({ searchTerm = "", selectedCity = "All" }) => {
   const [firmData, setFirmData] = useState([]);
   const [selectedRegion, setSelectedRegion] = useState('All');
   const [activeCategory, setActiveCategory]= useState('all');
@@ -28,7 +28,7 @@ const FirmCollections = ({ searchTerm = "" }) => {
 
   return (
     <>
-      <h3>Restaurants with online food delivery in Hyderabad</h3>
+      <h3>Restaurants with online food delivery in {selectedCity === 'All' ? 'Hyderabad & Bengaluru' : selectedCity}</h3>
       <div className="filterButtons">
         <button onClick={() => filterHandler("All", 'all')} className={activeCategory === 'all' ? 'activeButton': ''}>All</button>
         <button onClick={() => filterHandler("South-Indian" , 'south-indian')} className={activeCategory === 'south-indian' ? 'activeButton': ''} >South-Indian</button>
@@ -48,6 +48,14 @@ const FirmCollections = ({ searchTerm = "" }) => {
               item.firmName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
               item.area?.toLowerCase().includes(searchTerm.toLowerCase()) ||
               itemRegions.some(r => r.includes(searchTerm.toLowerCase()));
+
+            // City Filter Check
+            if (selectedCity !== 'All') {
+              const normalizedArea = String(item.area || "").toLowerCase();
+              const isHyd = ["hyd", "kukatpally", "banjara", "hyderabad", "madhapur", "gachibowli", "secunderabad"].some(kw => normalizedArea.includes(kw));
+              const itemCity = isHyd ? "Hyderabad" : "Bengaluru";
+              if (itemCity !== selectedCity) return null;
+            }
 
             if (
               matchesSearch && (

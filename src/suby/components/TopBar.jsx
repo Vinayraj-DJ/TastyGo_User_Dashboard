@@ -9,7 +9,7 @@ import OrdersModal from './topbar/OrdersModal';
 import PaymentModal from './topbar/PaymentModal';
 import ProfileModal from './topbar/ProfileModal';
 
-const TopBar = ({ onSearch }) => {
+const TopBar = ({ onSearch, onCityChange, selectedCity = "All" }) => {
   const [showModal, setShowModal] = useState(false);
   const [showCartModal, setShowCartModal] = useState(false);
   const [user, setUser] = useState(null);
@@ -141,6 +141,16 @@ const TopBar = ({ onSearch }) => {
   }, []);
 
   const calculateCart = () => {
+    const userEmail = localStorage.getItem('userEmail');
+    const userToken = localStorage.getItem('userToken');
+    const isLoggedIn = Boolean(userEmail && userToken);
+
+    if (!isLoggedIn) {
+      setCartItems([]);
+      setCartCount(0);
+      return;
+    }
+
     const savedCart = localStorage.getItem('tastyGoCart');
     if (savedCart) {
       try {
@@ -273,6 +283,7 @@ const TopBar = ({ onSearch }) => {
     setUser(loggedEmail);
     setShowModal(false);
     fetchUserProfile();
+    window.dispatchEvent(new Event('cartUpdated'));
 
     // Check if cart has items and open checkout directly if so
     const savedCart = localStorage.getItem('tastyGoCart');
@@ -294,11 +305,13 @@ const TopBar = ({ onSearch }) => {
     localStorage.removeItem('userId');
     localStorage.removeItem('userPhone');
     localStorage.removeItem('userAddress');
+    localStorage.removeItem('tastyGoCart');
     setUser(null);
     setUsername('');
     setUserPhone('');
     setUserAddress('');
     setShippingAddress('');
+    window.dispatchEvent(new Event('cartUpdated'));
     showToast('👋 Logged out successfully');
   };
 
@@ -307,10 +320,34 @@ const TopBar = ({ onSearch }) => {
   return (
     <>
       <section className="topBarSection">
-        <div className="companyTitle">
+        <div className="companyTitle" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
           <Link to="/" className="link">
             <h2 style={{ color: '#fc8019', margin: 0, fontWeight: 800 }}>TastyGo</h2>
           </Link>
+          {onCityChange && (
+            <div className="locationSelector" style={{ display: 'flex', alignItems: 'center', gap: '4px', marginLeft: '5px' }}>
+              <span style={{ fontSize: '1.1rem', color: '#fc8019' }}>📍</span>
+              <select
+                value={selectedCity}
+                onChange={(e) => onCityChange(e.target.value)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  fontWeight: 800,
+                  color: '#fc8019',
+                  fontSize: '0.92rem',
+                  cursor: 'pointer',
+                  outline: 'none',
+                  borderBottom: '2px solid #fc8019',
+                  padding: '2px 0'
+                }}
+              >
+                <option value="All" style={{ color: '#000' }}>All Cities</option>
+                <option value="Hyderabad" style={{ color: '#000' }}>Hyderabad</option>
+                <option value="Bengaluru" style={{ color: '#000' }}>Bengaluru</option>
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="searchBar" style={{ position: 'relative' }}>

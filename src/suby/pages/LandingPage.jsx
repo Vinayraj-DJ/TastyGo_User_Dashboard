@@ -6,14 +6,15 @@ import FirmCollections from '../components/FirmCollections'
 
 const LandingPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCity, setSelectedCity] = useState('All');
 
   return (
     <div>
-        <TopBar onSearch={(term) => setSearchTerm(term)} />
+        <TopBar onSearch={(term) => setSearchTerm(term)} onCityChange={setSelectedCity} selectedCity={selectedCity} />
         <div className="landingSection">
         <ItemsDisplay />
-        <Chains searchTerm={searchTerm} />
-        <FirmCollections searchTerm={searchTerm} />
+        <Chains searchTerm={searchTerm} selectedCity={selectedCity} />
+        <FirmCollections searchTerm={searchTerm} selectedCity={selectedCity} />
         </div>
     </div>
   )

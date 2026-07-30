@@ -5,7 +5,7 @@ import { FaRegArrowAltCircleLeft } from "react-icons/fa";
 import { MagnifyingGlass } from 'react-loader-spinner'
 import { Link } from 'react-router-dom';
 
-const Chains = ({ searchTerm = "" }) => {
+const Chains = ({ searchTerm = "", selectedCity = "All" }) => {
     const [vendorData, setVendorData] = useState([]);
     const [scrollPosition, setScrollPosition] = useState(0);
     const [loading, setLoading] = useState(true)
@@ -77,7 +77,7 @@ const handleScroll =(direction)=>{
         )}
         
         <div className="chainHeader">
-          <h3 className='chainTitle'>Top restaurant chains in Hyderabad</h3>
+          <h3 className='chainTitle'>Top restaurant chains in {selectedCity === 'All' ? 'Hyderabad & Bengaluru' : selectedCity}</h3>
           <div className="btnSection">
             <button onClick={()=>handleScroll("left")}>
               <FaRegArrowAltCircleLeft className='btnIcons'/>
@@ -94,6 +94,15 @@ const handleScroll =(direction)=>{
                     if (searchTerm && !item.firmName?.toLowerCase().includes(searchTerm.toLowerCase())) {
                         return null;
                     }
+
+                    // City Filter Check
+                    if (selectedCity !== 'All') {
+                        const normalizedArea = String(item.area || "").toLowerCase();
+                        const isHyd = ["hyd", "kukatpally", "banjara", "hyderabad", "madhapur", "gachibowli", "secunderabad"].some(kw => normalizedArea.includes(kw));
+                        const itemCity = isHyd ? "Hyderabad" : "Bengaluru";
+                        if (itemCity !== selectedCity) return null;
+                    }
+
                     return (
                         <div className="vendorBox" key={item._id}>
                             <Link to={`/products/${item._id}/${item.firmName}`} className="link">

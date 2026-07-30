@@ -11,6 +11,15 @@ const ProductMenu = () => {
   const { firmId, firmName } = useParams();
 
   const syncCartFromStorage = () => {
+    const userEmail = localStorage.getItem("userEmail");
+    const userToken = localStorage.getItem("userToken");
+    const isLoggedIn = Boolean(userEmail && userToken);
+
+    if (!isLoggedIn) {
+      setCart({});
+      return;
+    }
+
     const savedCart = localStorage.getItem('tastyGoCart');
     if (savedCart) {
       try {
