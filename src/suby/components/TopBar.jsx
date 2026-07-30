@@ -325,26 +325,16 @@ const TopBar = ({ onSearch, onCityChange, selectedCity = "All" }) => {
             <h2 style={{ color: '#fc8019', margin: 0, fontWeight: 800 }}>TastyGo</h2>
           </Link>
           {onCityChange && (
-            <div className="locationSelector" style={{ display: 'flex', alignItems: 'center', gap: '4px', marginLeft: '5px' }}>
-              <span style={{ fontSize: '1.1rem', color: '#fc8019' }}>📍</span>
+            <div className="locationSelector">
+              <span style={{ fontSize: '1.05rem', lineHeight: '1' }}>📍</span>
               <select
                 value={selectedCity}
                 onChange={(e) => onCityChange(e.target.value)}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  fontWeight: 800,
-                  color: '#fc8019',
-                  fontSize: '0.92rem',
-                  cursor: 'pointer',
-                  outline: 'none',
-                  borderBottom: '2px solid #fc8019',
-                  padding: '2px 0'
-                }}
+                className="citySelect"
               >
-                <option value="All" style={{ color: '#000' }}>All Cities</option>
-                <option value="Hyderabad" style={{ color: '#000' }}>Hyderabad</option>
-                <option value="Bengaluru" style={{ color: '#000' }}>Bengaluru</option>
+                <option value="All">All Cities</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Bengaluru">Bengaluru</option>
               </select>
             </div>
           )}

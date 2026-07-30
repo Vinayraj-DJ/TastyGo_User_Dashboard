@@ -33,6 +33,49 @@ body {
     transition: all 0.3s ease;
 }
 
+.locationSelector {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background-color: #fff0e5;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid #fc8019;
+    transition: all 0.2s ease;
+    margin-left: 10px;
+    box-shadow: 0 2px 8px rgba(252, 128, 25, 0.08);
+}
+
+.locationSelector:hover {
+    background-color: #ffe6d5;
+    transform: translateY(-1px);
+}
+
+.citySelect {
+    border: none !important;
+    background: transparent !important;
+    font-weight: 700;
+    color: #fc8019;
+    font-size: 0.88rem;
+    cursor: pointer;
+    outline: none !important;
+    padding-right: 20px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg fill='%23fc8019' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: 16px;
+    font-family: inherit;
+}
+
+.citySelect option {
+    background-color: #ffffff;
+    color: #282c3f;
+    font-weight: 600;
+}
+
 .companyTitle h2 {
     color: #fc8019;
     font-size: 1.8rem;
